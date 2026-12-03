@@ -70,4 +70,3 @@ class SavedSongOut(SongSummaryOut):
     notes: list[MidiNoteOut]
     tracks: list[TrackOut]
     omittedNotes: int
-

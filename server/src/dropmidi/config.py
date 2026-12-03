@@ -23,4 +23,3 @@ class Settings:
     ))
     session_days: int = 7
     auth_requests_per_minute: int = 20
-

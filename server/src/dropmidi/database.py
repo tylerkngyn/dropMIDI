@@ -22,4 +22,3 @@ def make_engine(url: str):
 
 def make_session_factory(engine):
     return sessionmaker(bind=engine, expire_on_commit=False)
-

@@ -41,4 +41,3 @@ def register(client, username):
     response = client.post("/api/auth/register", json={"username": username, "password": "test-passphrase-123"})
     assert response.status_code == 201, response.text
     return response.json()
-

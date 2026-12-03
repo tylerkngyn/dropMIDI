@@ -70,4 +70,3 @@ class Track(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     instrument: Mapped[int] = mapped_column(Integer, nullable=False)
     notes: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
-

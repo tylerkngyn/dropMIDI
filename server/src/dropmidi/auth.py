@@ -74,4 +74,3 @@ def require_user(request: Request, db: Session) -> User:
     if user is None:
         raise HTTPException(401, "Sign in to access your library.")
     return user
-
