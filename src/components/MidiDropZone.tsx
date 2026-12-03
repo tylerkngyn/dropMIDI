@@ -88,7 +88,7 @@ export default function MidiDropZone({ onMidiParsed, disabled = false }: MidiDro
         </span>
         <div className="import-copy">
           <p>{isReading ? 'Reading your MIDI…' : dragActive ? 'Drop your MIDI here' : 'Drop a MIDI file here'}</p>
-          <span>.mid or .midi <span aria-hidden="true">·</span> Files stay on your device</span>
+          <span>.mid or .midi <span aria-hidden="true">·</span> Local until saved</span>
         </div>
         <button
           type="button"

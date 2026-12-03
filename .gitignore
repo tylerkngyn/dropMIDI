@@ -10,3 +10,12 @@ coverage/
 playwright-report/
 test-results/
 *.log
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.db
+*.db-shm
+*.db-wal

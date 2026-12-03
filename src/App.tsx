@@ -2,12 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import MidiDropZone from './components/MidiDropZone';
 import PianoRollCanvas from './components/PianoRollCanvas';
 import PlaybackControls from './components/PlaybackControls';
+import LibraryPanel from './components/LibraryPanel';
+import PlaybackPreferences from './components/PlaybackPreferences';
+import type { SavedSong, User } from './lib/api';
+import { usePreferences } from './lib/usePreferences';
 import { parseMidi, type MidiSong } from './lib/midi';
 import { PianoPlayback } from './lib/playback';
 import { FALL_TIME } from './lib/piano';
 
 export default function App() {
   const [song, setSong] = useState<MidiSong | null>(null);
+  const [currentSongId, setCurrentSongId] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const { preferences, change: changePreferences, status: preferenceStatus, error: preferenceError, flush: flushPreferences } = usePreferences(user);
   const [position, setPosition] = useState(-FALL_TIME);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -16,6 +23,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [demoLoading, setDemoLoading] = useState(false);
   const playerRef = useRef<PianoPlayback | null>(null);
+  const accountRef = useRef<string | null>(null);
   const commandRef = useRef(0);
   const demoRequestRef = useRef(0);
 
@@ -34,6 +42,25 @@ export default function App() {
       player.dispose();
     };
   }, []);
+
+  useEffect(() => { playerRef.current?.setVolume(preferences.volume); }, [preferences.volume]);
+  useEffect(() => {
+    const nextAccount = user?.id ?? null;
+    // Account-owned music should not remain open for the next person signing in.
+    // Unsaved local imports can continue playing without an account.
+    if (accountRef.current && accountRef.current !== nextAccount && currentSongId) {
+      commandRef.current++;
+      demoRequestRef.current++;
+      playerRef.current?.stop();
+      setSong(null);
+      setPosition(-FALL_TIME);
+      setIsPlaying(false);
+      setIsStarting(false);
+      setDemoLoading(false);
+    }
+    accountRef.current = nextAccount;
+    setCurrentSongId(null);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -63,11 +90,28 @@ export default function App() {
     demoRequestRef.current++;
     playerRef.current?.stop();
     setSong(nextSong);
+    setCurrentSongId(null);
     setPosition(-FALL_TIME);
     setIsPlaying(false);
     setIsStarting(false);
     setDemoLoading(false);
     setError(null);
+  };
+
+  const openSavedSong = (saved: SavedSong) => {
+    handleImport({
+      name: saved.title,
+      notes: saved.notes,
+      duration: saved.duration,
+      trackCount: saved.trackCount,
+      omittedNotes: saved.omittedNotes,
+    });
+    setCurrentSongId(saved.id);
+    const resumeAt = Math.min(saved.duration, Math.max(0, saved.position));
+    if (resumeAt > 0) {
+      playerRef.current?.seek(resumeAt);
+      setPosition(resumeAt);
+    }
   };
 
   const playPause = async () => {
@@ -138,9 +182,12 @@ export default function App() {
           <h1>drop<span>MIDI</span></h1>
           <p className="intro">Drop a MIDI. See every note. Hear it unfold.</p>
         </div>
-        <div className="status" data-state={sampleStatus} role="status">
-          <span aria-hidden="true" />
-          {sampleStatus === 'ready' ? 'Piano ready' : sampleStatus === 'loading' ? 'Loading piano…' : 'Piano unavailable'}
+        <div className="header-tools">
+          <div className="status" data-state={sampleStatus} role="status">
+            <span aria-hidden="true" />
+            {sampleStatus === 'ready' ? 'Piano ready' : sampleStatus === 'loading' ? 'Loading piano…' : 'Piano unavailable'}
+          </div>
+          <a className="text-button library-jump" href="#library">My library ↓</a>
         </div>
       </header>
 
@@ -164,7 +211,7 @@ export default function App() {
             ? `${song.trackCount} ${song.trackCount === 1 ? 'track' : 'tracks'} · ${song.notes.length.toLocaleString()} notes`
             : '88 keys · A0–C8'}</p>
         </div>
-        <PianoRollCanvas notes={song?.notes ?? []} currentTime={position} activeNotes={activeNotes} />
+        <PianoRollCanvas notes={song?.notes ?? []} currentTime={position} activeNotes={activeNotes} showKeyLabels={preferences.showKeyLabels} />
         <PlaybackControls
           isPlaying={isPlaying}
           onPlayPause={playPause}
@@ -174,14 +221,21 @@ export default function App() {
           duration={song?.duration ?? 0}
           isLoaded={Boolean(song && sampleStatus === 'ready' && !isStarting)}
         />
+        <PlaybackPreferences preferences={preferences} onChange={changePreferences} status={preferenceStatus} error={preferenceError} />
       </section>
 
       {Boolean(song?.omittedNotes) && <p className="range-notice" role="status">
         Skipped {song!.omittedNotes} {song!.omittedNotes === 1 ? 'note' : 'notes'} outside A0–C8 or with no duration.
       </p>}
 
+      <LibraryPanel currentSong={song} currentSongId={currentSongId}
+        position={Math.max(0, position)} isPlaying={isPlaying}
+        onOpen={openSavedSong} onSave={saved => setCurrentSongId(saved.id)}
+        onRemove={id => { if (id === currentSongId) setCurrentSongId(null); }}
+        onSessionChange={setUser} beforeSignOut={flushPreferences} />
+
       <footer className="app-footer">
-        <p>Your MIDI stays in your browser. All tracks play as piano.</p>
+        <p>Play locally, or choose Save to add a song to your private library. All tracks play as piano.</p>
         <p>Piano samples: <a href={`${import.meta.env.BASE_URL}samples/README.md`}>Alexander Holm · CC BY 3.0</a></p>
       </footer>
     </main>

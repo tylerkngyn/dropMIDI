@@ -10,6 +10,23 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: dropmidi
+          POSTGRES_PASSWORD: dropmidi_ci
+          POSTGRES_DB: dropmidi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dropmidi -d dropmidi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://dropmidi:dropmidi_ci@127.0.0.1:5432/dropmidi_test
+      COOKIE_SECURE: "false"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -17,5 +34,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.4"
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: server
+        run: uv sync --frozen --python 3.12 --group dev
+      - name: Migrate and test the PostgreSQL backend
+        working-directory: server
+        run: |
+          uv run --frozen alembic upgrade head
+          uv run --frozen pytest
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      - name: Test saved libraries in a browser
+        run: npm run test:fullstack

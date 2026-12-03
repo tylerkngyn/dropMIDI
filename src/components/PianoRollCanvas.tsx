@@ -6,13 +6,14 @@ interface PianoRollCanvasProps {
   notes: MidiNote[];
   currentTime: number;
   activeNotes: Set<number>;
+  showKeyLabels?: boolean;
 }
 
 const keyByMidi = new Map(PIANO_KEYS.map(key => [key.midi, key]));
 const whiteKeys = PIANO_KEYS.filter(key => !key.black);
 const blackKeys = PIANO_KEYS.filter(key => key.black);
 
-function PianoRollCanvas({ notes, currentTime, activeNotes }: PianoRollCanvasProps) {
+function PianoRollCanvas({ notes, currentTime, activeNotes, showKeyLabels = true }: PianoRollCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 1040, height: 480 });
 
@@ -112,7 +113,7 @@ function PianoRollCanvas({ notes, currentTime, activeNotes }: PianoRollCanvasPro
       ctx.strokeStyle = '#78889a';
       ctx.lineWidth = 0.7;
       ctx.strokeRect(x, keyboardTop, unit, keyHeight);
-      if (unit >= 10 && (key.midi % 12 === 0 || key.midi === 21)) {
+      if (showKeyLabels && unit >= 10 && (key.midi % 12 === 0 || key.midi === 21)) {
         ctx.fillStyle = activeNotes.has(key.midi) ? '#134c47' : '#64748b';
         ctx.font = `${Math.max(8, Math.min(10, unit * 0.55))}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
@@ -131,7 +132,7 @@ function PianoRollCanvas({ notes, currentTime, activeNotes }: PianoRollCanvasPro
 
     ctx.fillStyle = '#68d8c7';
     ctx.fillRect(0, keyboardTop - 2, width, 2);
-  }, [notes, currentTime, activeNotes, size]);
+  }, [notes, currentTime, activeNotes, size, showKeyLabels]);
 
   return (
     <figure className="piano-roll">

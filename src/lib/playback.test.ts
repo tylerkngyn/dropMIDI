@@ -24,6 +24,7 @@ const audio = vi.hoisted(() => ({
 vi.mock('tone', () => ({
   Gain: class {
     input = {};
+    gain = { rampTo: vi.fn() };
     toDestination() { return this; }
     dispose() {}
   },

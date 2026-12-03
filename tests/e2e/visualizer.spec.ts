@@ -5,6 +5,21 @@ import { readFileSync } from 'node:fs';
 const { Midi } = midiPackage;
 const demo = readFileSync(new URL('../../public/demo.mid', import.meta.url));
 
+test.beforeEach(async ({ page }) => {
+  // This suite exercises the standalone player; fullstack/ uses the real API.
+  await page.route('**/api/auth/me', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{"detail":"Sign in to access your library."}' }));
+});
+
+test('keeps local playback available when the library backend is offline', async ({ page }) => {
+  await page.route('**/api/auth/me', route => route.abort());
+  await page.goto('/');
+  await expect(page.getByText('Library unavailable. You can still play local MIDI files.')).toBeVisible();
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByText('Piano ready', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+});
+
 test('loads the production app, demo and responsive Canvas without browser errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

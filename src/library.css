@@ -1,0 +1,54 @@
+.library-panel { margin-top: 24px; padding: 22px; border: 1px solid #243047; border-radius: 12px; background: #101a2a; }
+.library-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.library-header .eyebrow { font-size: 9px; color: #7189a9; margin-bottom: 6px; }
+.library-header h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.library-account { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #91a2ba; }
+.library-account strong { color: #dce7f6; font-weight: 500; }
+.library-guest, .library-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 18px; }
+.library-guest p { margin: 0; color: #91a2ba; font-size: 12px; line-height: 1.7; max-width: 430px; }
+.library-auth-tabs { display: flex; flex-shrink: 0; gap: 8px; }
+.library-auth-tabs button[aria-pressed='true'] { box-shadow: 0 0 0 2px #8fc6ff; }
+.library-auth-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #243047; }
+.library-auth-form label { display: flex; flex-direction: column; gap: 7px; color: #b5c5da; font-size: 12px; }
+.library-panel input { min-width: 0; width: 100%; border: 1px solid #35465e; border-radius: 7px; background: #0b1424; color: #e5edf8; padding: 10px 12px; font-size: 13px; line-height: 1.35; }
+.library-panel input:focus-visible { border-color: #72dfcf; outline: 2px solid #72dfcf; outline-offset: 2px; }
+.library-panel input:disabled { opacity: 0.55; }
+.library-hint { grid-column: 1 / -1; margin: 0; color: #8295b0; font-size: 11px; line-height: 1.6; }
+.library-muted { margin: 16px 0 0; color: #91a2ba; font-size: 12px; line-height: 1.6; }
+.library-toolbar .library-muted { margin: 0; }
+.library-toolbar .library-muted span { margin: 0 4px; }
+.library-toolbar > button { flex-shrink: 0; }
+.library-empty { margin: 18px 0 0; padding: 20px; border: 1px dashed #35455e; border-radius: 8px; color: #8295b0; font-size: 12px; line-height: 1.7; text-align: center; }
+.library-songs { list-style: none; margin: 18px 0 0; padding: 0; }
+.library-song { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-top: 1px solid #243047; }
+.library-song:last-child { padding-bottom: 0; }
+.library-song-copy { min-width: 0; flex: 1 1 200px; }
+.library-song h3 { margin: 0 0 5px; color: #dce7f6; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.library-song-copy p { margin: 0; color: #8295b0; font-size: 11px; line-height: 1.7; }
+.library-song-copy p > span[aria-hidden] { margin: 0 4px; }
+.library-current { display: inline-block; margin-left: 9px; color: #72dfcf; }
+.library-song-actions { display: flex; align-items: center; gap: 13px; flex-shrink: 0; font-size: 11px; }
+.library-song-actions .button { padding: 7px 12px; }
+.library-delete { color: #d99196; }
+.library-delete:hover:not(:disabled) { color: #ffc1bc; }
+.library-rename { display: flex; width: 100%; gap: 10px; align-items: center; }
+.library-rename input { flex: 1; }
+.library-rename button { flex-shrink: 0; }
+.library-error { margin: 15px 0 0; color: #ffc1bc; font-size: 12px; line-height: 1.6; }
+.library-feedback { color: #91c8bd; font-size: 11px; line-height: 1.6; margin: 12px 0 0; }
+.library-feedback:empty { margin: 0; }
+.library-offline { display: flex; align-items: baseline; gap: 12px; font-size: 12px; }
+@media (max-width: 700px) {
+  .library-panel { padding: 18px 16px; }
+  .library-header, .library-guest, .library-toolbar { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .library-account { width: 100%; justify-content: space-between; }
+  .library-guest, .library-toolbar { margin-top: 16px; }
+  .library-auth-form { grid-template-columns: 1fr; }
+  .library-auth-form > button { justify-self: start; }
+  .library-hint { grid-column: auto; }
+  .library-song-copy { flex-basis: 100%; }
+  .library-song-actions { flex-wrap: wrap; }
+  .library-rename { flex-wrap: wrap; }
+  .library-rename input { flex-basis: 100%; }
+  .library-offline { flex-direction: column; gap: 4px; }
+}

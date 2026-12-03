@@ -67,6 +67,11 @@ export class PianoPlayback {
     return this.isPlaying;
   }
 
+  setVolume(volume: number): void {
+    const level = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
+    this.output.gain.rampTo(level * 0.65, 0.02);
+  }
+
   async play(song: MidiSong, position = 0): Promise<void> {
     if (this.disposed) return;
     this.halt();

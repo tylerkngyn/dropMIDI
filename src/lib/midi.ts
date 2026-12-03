@@ -15,6 +15,8 @@ export interface MidiSong {
   duration: number;
   trackCount: number;
   omittedNotes: number;
+  /** Original bytes are sent only when the user explicitly saves to their library. */
+  source?: ArrayBuffer;
 }
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -66,5 +68,6 @@ export function parseMidi(buffer: ArrayBuffer, name: string): MidiSong {
     duration: notes.reduce((end, note) => Math.max(end, note.start + note.duration), 0),
     trackCount: tracks.size,
     omittedNotes,
+    source: buffer,
   };
 }
